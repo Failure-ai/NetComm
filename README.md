@@ -21,8 +21,9 @@ tPlainModLoader\Mods\NetComm\
     NetComm.dll
 ```
 
-2.构建
-- 使用命令```git clone https://github.com/Failure-ai/NetComm.git```下载源码 / [下载zip版）](https://github.com/Failure-ai/NetComm/archive/refs/heads/master.zip)
+2. 构建
+- 使用命令```git clone https://github.com/Failure-ai/NetComm.git```下载源码
+- [下载zip版](https://github.com/Failure-ai/NetComm/archive/refs/heads/master.zip)
 - 修改`NetComm.csproj`里的`CommandHelp.dll` `tContentPatch.dll` `Terraria.exe` 引用路径，和编译输出路径
 - 使用vs打开`NetComm.slnx`即可编译
 ---
