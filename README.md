@@ -1,6 +1,6 @@
 # NetComm
 
-tPlainModLoader（TPM）1.4.5.8 的双端通信模组：把自定义数据塞进 **82 号包**（`MessageID.NetModules`）里伪装成原版粒子模块发给服务端，服务端会按粒子包原样中转给其他玩家。
+tPlainModLoader（TPM）1.4.6 的双端通信模组：把自定义数据塞进 **82 号包**（`MessageID.NetModules`）里伪装成原版粒子模块发给服务端，服务端会按粒子包原样中转给其他玩家。
 
 - **只在客户端工作**（`Main.netMode == 1`），联机进服就能用。
 - **服务端不用装加载器**，它看到的只是一个普通粒子包，会照常转发（TShock 同样不检验这条包）。
@@ -21,8 +21,10 @@ tPlainModLoader\Mods\NetComm\
     NetComm.dll
 ```
 
-2. `loadConfig.json` 里 `isEnable` 当前是 `false`，改成 `true` 或者进游戏在模组管理里启用都行。
-
+2.构建
+- 使用命令```git clone https://github.com/Failure-ai/NetComm.git```下载源码 / [下载zip版）](https://github.com/Failure-ai/NetComm/archive/refs/heads/master.zip)
+- 修改`NetComm.csproj`里的`CommandHelp.dll` `tContentPatch.dll` `Terraria.exe` 引用路径，和编译输出路径
+- 使用vs打开`NetComm.slnx`即可编译
 ---
 
 ## 二、调用（引用 NetComm.dll）
@@ -53,9 +55,7 @@ int max = NetCommApi.MaxDataLength;
 ### 在自己的模组里轮询接收
 
 ```csharp
-internal class MyReceive : tContentPatch.PatchMain
-{
-    public override void UpdatePostfix(Microsoft.Xna.Framework.GameTime gameTime)
+    public static void Update()
     {
         string s;
         while ((s = NetCommApi.Receive(5)) != null)
@@ -63,7 +63,6 @@ internal class MyReceive : tContentPatch.PatchMain
             Main.NewText("收到: " + s);
         }
     }
-}
 ```
 
 ### 标记（通道）怎么用
@@ -112,10 +111,8 @@ if (t != null)
 
 - **发送者自己收不到**：服务端转发时会跳过发送者本人。要给自己看请在本地另走一条逻辑。
 - **不是机密**：数据经服务端中转给房间里**所有**玩家，任何装了本模组的客户端都能收到，别传敏感内容。
-- **发送者 id 可被伪造**：客户端侧只能认包里自称的 id（服务端不检验包里自称的 id 且中转后 `whoAmI` 只代表"服务端那条连接"）。
 - 单条数据上限 **122876 字节**（压缩前）；超了 `Send` 直接返回 false。
 - 每帧最多发 **8 片**（82 号包走 `Socket.AsyncSend`，绕过原版发送队列，所以自己限速）。一条 1KB 数据 ≈ 68 片 ≈ 9 帧。
-- 只在 `netMode == 1` 有效：单人模式和开服端调用一律返回 false / 不处理。
 - **收到但没人取的数据会被丢掉**：每个标记最多攒 32 条（满了挤掉最旧的），并且放进去超过 1 分钟没被 `Receive` 取走就自动清除 ⇒ 一定要在自己的 Update 里持续轮询，别指望攒着晚点取。
 - 没装本模组的原版玩家会收到这些"粒子包"，因为粒子类型固定为 255 且世界坐标被约束在 ±840 万~1670 万格，屏幕上看不到。
 
